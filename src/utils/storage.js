@@ -1,82 +1,82 @@
-// The ONLY file that talks to localStorage. Components call these functions instead.
-// Note: passwords are saved as plain text. That is fine for coursework only,
-// never do this in a real app.
-
+// Keys used in browser localStorage
 const USERS_KEY = 'svenskaquest_users'
 const CURRENT_USER_KEY = 'svenskaquest_currentUser'
 
-// Read a value and turn it back into data. Broken or missing data gives the fallback.
-function readJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key)
-    if (raw === null) return fallback
-    return JSON.parse(raw)
-  } catch {
-    return fallback
-  }
-}
-
-function writeJSON(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // Storage can be full or blocked (private mode). The game still works, it just does not save.
-  }
-}
-
 /* ---------- Accounts (Person 1) ---------- */
 
+// Get all saved users from localStorage
 export function getUsers() {
-  const users = readJSON(USERS_KEY, [])
-  return Array.isArray(users) ? users : []
+  const savedUsers = localStorage.getItem(USERS_KEY)
+  if (!savedUsers) {
+    return []
+  }
+  return JSON.parse(savedUsers)
 }
 
+// Helper to check if a username already exists
 function findUser(username) {
-  const name = username.trim().toLowerCase()
-  return getUsers().find((user) => user.username.toLowerCase() === name)
+  const cleanName = username.trim().toLowerCase()
+  const users = getUsers()
+  return users.find((user) => user.username.toLowerCase() === cleanName)
 }
 
-// Returns { ok: true, username } or { ok: false, error: 'message' }
+// Create a new account and save to localStorage
 export function registerUser(username, password) {
-  const name = username.trim()
-  if (findUser(name)) {
+  const cleanName = username.trim()
+
+  if (findUser(cleanName)) {
     return { ok: false, error: 'That username is taken. Pick another one.' }
   }
-  const newUser = { username: name, password, createdAt: new Date().toISOString() }
-  writeJSON(USERS_KEY, [...getUsers(), newUser])
-  return { ok: true, username: name }
+
+  const users = getUsers()
+  const newUser = {
+    username: cleanName,
+    password: password,
+    createdAt: new Date().toISOString(),
+  }
+
+  users.push(newUser)
+  localStorage.setItem(USERS_KEY, JSON.stringify(users))
+
+  return { ok: true, username: cleanName }
 }
 
-// Returns { ok: true, username } or { ok: false, error: 'message' }
+// Check username and password when logging in
 export function loginUser(username, password) {
   const user = findUser(username)
+
   if (!user) {
     return { ok: false, error: 'No account with that username. Create one below.' }
   }
+
   if (user.password !== password) {
     return { ok: false, error: 'Wrong password. Try again.' }
   }
+
   return { ok: true, username: user.username }
 }
 
+// Check who is currently logged in (keeps user logged in on refresh)
 export function getCurrentUser() {
-  const name = readJSON(CURRENT_USER_KEY, null)
-  // Only remember users that still exist
-  if (typeof name !== 'string' || !findUser(name)) return null
-  return name
+  const currentUser = localStorage.getItem(CURRENT_USER_KEY)
+  if (!currentUser || !findUser(currentUser)) {
+    return null
+  }
+  return currentUser
 }
 
-// Pass null to log out
+// Save the logged-in user, or remove them on logout
 export function setCurrentUser(username) {
   if (username === null) {
-    try {
-      localStorage.removeItem(CURRENT_USER_KEY)
-    } catch {
-      // ignore
-    }
-    return
+    localStorage.removeItem(CURRENT_USER_KEY)
+  } else {
+    localStorage.setItem(CURRENT_USER_KEY, username)
   }
-  writeJSON(CURRENT_USER_KEY, username)
+}
+
+// Optional helper if you ever want a "Reset All Data" button
+export function clearAllStorage() {
+  localStorage.clear()
 }
 
 /* ---------- Scores (Person 3) ---------- */
