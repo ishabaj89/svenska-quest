@@ -79,5 +79,93 @@ export function clearAllStorage() {
   localStorage.clear()
 }
 
-/* ---------- Scores (Person 3) ---------- */
-// Person 3 adds saveGame, getStats and getLeaderboard here.
+//* ---------- Scores (Person 3) ---------- */
+
+
+// Person 3: Key used to store completed quiz games
+const SCORES_KEY = 'svenskaquest_scores'
+
+// Get all saved quiz games from localStorage
+function getGames() {
+  const savedGames = localStorage.getItem(SCORES_KEY)
+
+  if (!savedGames) {
+    return []
+  }
+
+  return JSON.parse(savedGames)
+}
+
+// Save a completed quiz game
+export function saveGame(
+  username,
+  score,
+  correct,
+  total,
+  topic,
+  level
+) {
+  const games = getGames()
+
+  const newGame = {
+    username: username,
+    score: score,
+    correct: correct,
+    total: total,
+    topic: topic,
+    level: level,
+    playedAt: new Date().toISOString(),
+  }
+
+  games.push(newGame)
+
+  localStorage.setItem(
+    SCORES_KEY,
+    JSON.stringify(games)
+  )
+}
+
+// Get statistics for an individual player
+export function getStats(username) {
+  const games = getGames()
+
+  const userGames = games.filter(
+    (game) =>
+      game.username.toLowerCase() ===
+      username.toLowerCase()
+  )
+
+  const bestScore = userGames.reduce(
+    (best, game) => Math.max(best, game.score),
+    0
+  )
+
+  const wordsLearned = userGames.reduce(
+    (total, game) => total + game.correct,
+    0
+  )
+
+  return {
+    bestScore: bestScore,
+    games: userGames.length,
+    wordsLearned: wordsLearned,
+  }
+}
+
+// Get the leaderboard ranked by best score
+export function getLeaderboard() {
+  const users = getUsers()
+
+  return users
+    .map((user) => {
+      const stats = getStats(user.username)
+
+      return {
+        username: user.username,
+        bestScore: stats.bestScore,
+        games: stats.games,
+      }
+    })
+    .filter((player) => player.games > 0)
+    .sort((a, b) => b.bestScore - a.bestScore)
+}
