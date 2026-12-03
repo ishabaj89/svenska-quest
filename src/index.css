@@ -1,0 +1,500 @@
+/* ==========================================================================
+   Svenska Quest – all styles in one file, one section per person.
+   Phone first. Breakpoints: 600px (tablet) and 960px (desktop).
+   Use the variables below, never hard-coded colours.
+   ========================================================================== */
+
+/* ---------- Shared (Person 1) ---------- */
+
+:root {
+  --blue: #0b5cad;
+  --blue-dark: #084684;
+  --blue-light: #e7f0fa;
+  --yellow: #ffcd1f;
+  --yellow-dark: #d9a900;
+  --yellow-light: #fff6d6;
+  --green: #1d8a4a;
+  --green-light: #e5f5eb;
+  --red: #c62828;
+  --red-dark: #9e1f1f;
+  --red-light: #fdecec;
+  --text: #13203a;
+  --muted: #5c6b82;
+  --border: #dbe2ec;
+  --bg: #f4f6fa;
+  --card: #ffffff;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius: 0.875rem;
+  --radius-small: 0.5rem;
+  --shadow: 0 1px 2px rgba(19, 32, 58, 0.06), 0 4px 16px rgba(19, 32, 58, 0.05);
+
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* Buttons: a darker bottom edge gives the "pressable" look from Figma */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  border-radius: var(--radius);
+  font-weight: 800;
+  font-size: 1rem;
+  transition: transform 0.1s, filter 0.15s, background-color 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.btn:disabled {
+  opacity: 0.7;
+}
+
+.btn--blue {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: inset 0 -4px 0 var(--blue-dark);
+}
+
+.btn--yellow {
+  background: var(--yellow);
+  color: var(--text);
+  box-shadow: inset 0 -4px 0 var(--yellow-dark);
+}
+
+.btn--outline {
+  background: var(--card);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+
+.btn--outline:hover:not(:disabled) {
+  filter: none;
+  border-color: var(--blue);
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.btn--big {
+  min-height: 56px;
+  font-size: 1.0625rem;
+}
+
+.btn--small {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.875rem;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--card);
+}
+
+.icon-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.link-btn {
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--card);
+  font-size: 1rem;
+  transition: border-color 0.15s;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-light);
+}
+
+.input--error {
+  border-color: var(--red);
+}
+
+/* App shell */
+.app-main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-5) 1.25rem var(--space-6);
+}
+
+/* Header: hidden on phones (the screen below has its own Log out button there), blue bar from 960px */
+.header {
+  display: none;
+}
+
+/* Logo used on the login screen */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--yellow);
+  color: var(--blue);
+}
+
+.logo-text {
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+/* Placeholder home, shown after logging in until Person 3's Home screen is merged */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.welcome-title {
+  font-size: 1.875rem;
+  font-weight: 900;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.welcome-text {
+  color: var(--muted);
+}
+
+/* ---------- Auth screen (Person 1) ---------- */
+
+.auth {
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-5);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.auth-hero-desktop {
+  display: none;
+}
+
+.auth-panel {
+  margin-top: var(--space-5);
+}
+
+.auth-wotd {
+  margin-bottom: var(--space-6);
+}
+
+.wotd-card {
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  background: var(--blue);
+  color: #fff;
+}
+
+.wotd-label {
+  display: inline-block;
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.wotd-word {
+  margin-top: var(--space-1);
+  font-size: 2.5rem;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.wotd-meaning {
+  opacity: 0.92;
+}
+
+.auth-title {
+  font-size: 1.875rem;
+  font-weight: 900;
+  line-height: 1.25;
+  margin-top: var(--space-5);
+}
+
+.auth-wotd + .auth-title {
+  margin-top: 0;
+}
+
+.auth-subtitle {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field-label {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--red-light);
+  color: var(--red);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.auth-error svg {
+  flex-shrink: 0;
+}
+
+.auth-switch {
+  margin-top: var(--space-5);
+  color: var(--muted);
+  text-align: center;
+}
+
+.auth-note {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.wotd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wotd-chip {
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-weight: 800;
+}
+
+.wotd-chip--today {
+  background: var(--yellow);
+  color: var(--text);
+}
+
+/* ==========================================================================
+   Desktop: 960px and up
+   ========================================================================== */
+@media (min-width: 960px) {
+  /* Shared: blue header bar */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    padding: 0 2.5rem;
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--yellow);
+  }
+
+  .header-title {
+    color: #fff;
+    font-size: 1.375rem;
+    font-weight: 900;
+  }
+
+  .header-user {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .btn--header {
+    min-height: 40px;
+    padding: var(--space-2) var(--space-4);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  .app-main {
+    padding: var(--space-6) 2.5rem;
+  }
+
+  /* Placeholder home: the header has the Log out button now */
+  .welcome-logout {
+    display: none;
+  }
+
+  /* Auth: blue left half, form on the right */
+  .auth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: none;
+    padding: 0;
+  }
+
+  .auth-hero {
+    display: flex;
+    flex-direction: column;
+    padding: 4rem;
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .auth-hero .logo-badge {
+    width: 52px;
+    height: 52px;
+  }
+
+  .auth-hero .logo-text {
+    font-size: 1.75rem;
+  }
+
+  .auth-hero-desktop {
+    display: block;
+    margin: auto 0;
+  }
+
+  .auth-hero-title {
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .auth-hero-title span {
+    display: block;
+  }
+
+  .auth-hero-text {
+    max-width: 28rem;
+    margin-top: var(--space-5);
+    font-size: 1.1875rem;
+    opacity: 0.92;
+  }
+
+  .auth-panel {
+    align-self: center;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: var(--space-6) 0;
+  }
+
+  .auth-wotd {
+    display: none;
+  }
+
+  .auth-title {
+    margin-top: var(--space-4);
+    font-size: 2.25rem;
+  }
+}
