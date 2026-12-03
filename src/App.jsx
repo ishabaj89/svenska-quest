@@ -5,9 +5,10 @@ import { LogOutIcon } from './components/Icons.jsx'
 import WordOfTheDay from './components/WordOfTheDay.jsx'
 import { getCurrentUser, setCurrentUser } from './utils/storage.js'
 
+import Quiz from './components/Quiz.jsx'
+
 // App owns the logged-in user and is the only place that switches screens.
-// Screens: 'auth' -> 'home'. The quiz and results screens are added here
-// when Person 2 and Person 3 merge their parts.
+// Screens: 'auth' -> 'home' -> 'quiz'.
 export default function App() {
   // Lazy start value: read localStorage once, so a refresh keeps you logged in
   const [user, setUser] = useState(() => getCurrentUser())
@@ -39,6 +40,13 @@ export default function App() {
             <h1 className="welcome-title">Hej, {user}!</h1>
             <p className="welcome-text">You are logged in. Topics and the quiz are coming soon.</p>
             <WordOfTheDay variant="card" />
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setScreen('quiz')}
+            >
+              Start Quiz
+            </button>
             {/* The Header is hidden on phones, so phones get their own Log out button here */}
             <button type="button" className="btn btn--outline btn--full welcome-logout" onClick={handleLogout}>
               <LogOutIcon size={18} />
@@ -46,6 +54,8 @@ export default function App() {
             </button>
           </section>
         )}
+
+        {screen === 'quiz' && <Quiz onBack={() => setScreen('home')} />}
       </main>
     </div>
   )
