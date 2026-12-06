@@ -728,11 +728,8 @@ button:disabled {
 .quest-home {
   width: 100%;
   max-width: 480px;
-  min-height: 100dvh;
   margin: 0 auto;
-  padding: 20px 16px;
-  background: #F4F7FB;
-  color: #12233A;
+  color: var(--text);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -743,8 +740,8 @@ button:disabled {
 .home-greeting {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
 }
 
 .home-avatar {
@@ -783,11 +780,12 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 12px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  color: #4F5D70;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--space-3);
+  color: var(--text);
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -813,9 +811,10 @@ button:disabled {
 }
 
 .quest-home .stat-value {
-  color: #0B5CAD;
+  color: var(--blue);
   font-size: 22px;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .quest-home .stat-label {
@@ -943,16 +942,24 @@ button:disabled {
   outline-offset: 3px;
 }
 
+@media (width < 600px) {
+  .app--home .app-main {
+    padding-block: var(--space-5);
+  }
+
+  .quest-home {
+    min-height: calc(100dvh - 2 * var(--space-5));
+  }
+}
+
 /* =================================
-   TABLET - 600px to 1023px
+   TABLET - 600px to 959px
 ================================= */
 
 @media (min-width: 600px) {
   .quest-home {
     max-width: 680px;
-    min-height: 720px;
-    padding: 24px;
-    border-radius: 24px;
+    padding: var(--space-5);
   }
 
   .home-greeting {
@@ -1013,16 +1020,57 @@ button:disabled {
   }
 }
 
+/* Home uses its greeting button on smaller screens and the shared header on desktop. */
+@media (min-width: 960px) {
+  .app--home .home-logout {
+    display: none;
+  }
+}
+
+@media (width < 960px) {
+  .app:not(.app--home) .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--blue);
+    color: var(--card);
+  }
+
+  .app:not(.app--home) .header-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 900;
+  }
+
+  .app:not(.app--home) .header-brand svg {
+    flex-shrink: 0;
+    color: var(--yellow);
+  }
+
+  .app:not(.app--home) .header-greeting {
+    display: none;
+  }
+
+  .app:not(.app--home) .btn--header {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    background: var(--card);
+    color: var(--blue);
+    white-space: nowrap;
+  }
+}
+
 /* =================================
-   LAPTOP AND DESKTOP - 1024px+
+   LAPTOP AND DESKTOP - 960px+
 ================================= */
 
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .quest-home {
     max-width: 960px;
-    min-height: auto;
-    padding: 32px;
-    border-radius: 32px;
+    padding: var(--space-6);
   }
 
   .home-greeting {
@@ -1081,8 +1129,9 @@ button:disabled {
 /* Small mobile phones */
 
 @media (max-width: 360px) {
-  .quest-home {
-    padding: 16px 12px;
+  .app--home .app-main,
+  .app--results .app-main {
+    padding-inline: var(--space-3);
   }
 
   .home-greeting {
@@ -1123,27 +1172,24 @@ button:disabled {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-height: 740px;
-  color: #12233a;
+  gap: var(--space-4);
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 /* Person 3: Blue results header */
 
 .results-header {
-  background: #0b5cad;
-  border-radius: 24px;
-  padding: 22px 16px;
+  background: var(--blue);
+  border-radius: var(--space-5);
+  padding: 22px var(--space-4);
   text-align: center;
   color: #ffffff;
 }
 
 .results-crown {
-  font-size: 40px;
-  width: 44px;
-  height: 44px;
-  line-height: 44px;
-  margin: 0 auto 4px;
+  display: block;
+  margin: 0 auto var(--space-1);
 }
 
 .results-header h2 {
@@ -1348,4 +1394,38 @@ button:disabled {
 
 .results-play-again:hover {
   background: #084684;
+}
+
+@media (min-width: 600px) {
+  .results-header {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .results-stat,
+  .results-practice,
+  .results-leaderboard {
+    padding: var(--space-4);
+  }
+}
+
+@media (min-width: 960px) {
+  .app .header {
+    height: auto;
+    min-height: 72px;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+  }
+
+  .app .header-user {
+    min-width: 0;
+  }
+
+  .app .header-greeting {
+    overflow-wrap: anywhere;
+  }
+
+  .app .btn--header {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
 }

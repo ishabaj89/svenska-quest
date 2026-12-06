@@ -1,3 +1,5 @@
+import resultsCrown from '../assets/results-crown.svg'
+
 // Person 3: Results page based on the original Figma design
 
 export default function Results({
@@ -18,9 +20,7 @@ export default function Results({
 
       {/* Person 3: Final score and personal best */}
       <div className="results-header">
-        <div className="results-crown" aria-hidden="true">
-          👑
-        </div>
+        <img className="results-crown" src={resultsCrown} alt="" />
 
         <h2>Bra jobbat!</h2>
         <p>Great job, {username}</p>
