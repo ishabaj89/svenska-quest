@@ -3,7 +3,7 @@ import AuthScreen from './components/AuthScreen.jsx'
 import Header from './components/Header.jsx'
 import { LogOutIcon } from './components/Icons.jsx'
 import WordOfTheDay from './components/WordOfTheDay.jsx'
-import { getCurrentUser, setCurrentUser } from './utils/storage.js'
+import { getCurrentUser, setCurrentUser, getStats, getLeaderboard } from './utils/storage.js'
 import Home from './components/Home.jsx'
 import Results from './components/Results.jsx'
 
@@ -58,6 +58,7 @@ export default function App() {
             username={user}
             onLogout={handleLogout}
             onStart={handleStart}
+            stats={getStats(user)}
           />
         )}
 {/* Person 3: Temporary Results page with sample data.
