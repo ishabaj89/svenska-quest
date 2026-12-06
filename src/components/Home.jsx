@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { topics, levels } from '../data/words.js'
+import { ROUND_SIZE } from '../utils/api.js'
 import StatTile from './StatTile.jsx'
 import { LogOutIcon } from './Icons.jsx'
 
@@ -103,7 +104,7 @@ export default function Home({
         className="home-start"
         onClick={() => onStart(topic, level)}
       >
-        Start quiz · 10 words
+        Start quiz · {ROUND_SIZE} words
         <span aria-hidden="true"> →</span>
       </button>
 

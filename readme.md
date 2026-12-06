@@ -61,3 +61,82 @@ When `Home.jsx` is ready, replace the placeholder `welcome` section in `App.jsx`
 ## Important: passwords
 
 Passwords are saved as **plain text** in the browser's localStorage. That is only acceptable for this coursework. A real app must never store passwords like this: it needs a server that stores hashed passwords.
+
+## Person 2 quiz handoff
+
+Import your quiz in `src/main.jsx` and render `<App Quiz={Quiz} />` inside
+the existing `StrictMode`. App loads vocabulary before mounting the quiz and
+passes these props.
+
+| Prop | How to use it |
+| --- | --- |
+| `topic` and `level` | The selected topic ID and difficulty ID, such as `animals` and `hard`. |
+| `words` | Ten unique `{ swedish, english }` entries for the round. Use this array as the question pool and `words.length` as the total. |
+| `onComplete` | Call with `{ score, correct, total, bestStreak, averageTime, wrongWords }` when the round finishes. Supply numeric values and average time in seconds. Use `{ sv, en }` for each missed word, or an empty array for a perfect round. |
+| `onCancel` | Call to return to Home before the round finishes. |
+
+App saves the completed round and shows Results. **Play again** loads a fresh
+sample for the same topic and level. **New topic** returns to Home. Until the
+quiz is connected, Start opens the sample Results without saving a score.
+
+For standalone quiz testing, `await loadVocabulary('animals', 'hard')`
+returns the same entry format. The loader falls back to the selected local
+pool after a failed request, a three-second timeout, or fewer than ten usable
+remote entries. `words[topic]` is still available for existing topic-only
+callers. Use the loader or the `words` prop for difficulty-specific rounds.
+
+## Set up the Supabase vocabulary project
+
+1. Open the [Supabase Dashboard](https://supabase.com/dashboard), sign in, and
+   select **New project**. Choose an organization on the **Free** plan, name
+   the project `svenska-quest`, and choose a nearby region. Generate a
+   database password and save it privately. Create the project and wait for
+   provisioning.
+2. Open **SQL Editor**, create a new query, paste the full contents of
+   [supabase/vocabulary.sql](supabase/vocabulary.sql), and click **Run**.
+   The script creates the table, enables Row Level Security, grants
+   read-only access to the browser roles, and seeds 216 entries.
+3. In **Integrations → Data API**, confirm the Data API is enabled and
+   `public` is exposed. If your project lists individual exposed tables,
+   expose `vocabulary`.
+4. Open **Connect** and copy the project URL and the publishable key
+   (`sb_publishable_…`). You can also find the key in **Settings → API Keys**.
+   Copy `.env.example` to `.env.local` in the repository root and fill in
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Keep database
+   passwords, secret keys, and service-role keys out of frontend variables.
+   Git ignores `.env.local` through the existing `*.local` rule.
+5. Restart `npm run dev` so Vite picks up the environment. Teammates
+   who need the online vocabulary can use the same project URL and
+   publishable key in their own `.env.local`. Without those values,
+   the app uses local vocabulary.
+
+### Verify the hosted API
+
+Run the following from the repository root after setting up the project.
+This checks the hosted REST endpoint directly, so local fallback cannot hide
+an API or policy configuration problem.
+
+```bash
+node --env-file=.env.local --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { topics, levels } from './src/data/words.js'
+
+for (const { id: topic } of topics) {
+  for (const { id: level } of levels) {
+    const url = new URL('/rest/v1/vocabulary', process.env.VITE_SUPABASE_URL)
+    url.searchParams.set('select', 'swedish,english,topic,difficulty')
+    url.searchParams.set('topic', 'eq.' + topic)
+    url.searchParams.set('difficulty', 'eq.' + level)
+    const response = await fetch(url, {
+      headers: { apikey: process.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+      signal: AbortSignal.timeout(5000),
+    })
+    assert.ok(response.ok, topic + '/' + level + ' returned HTTP ' + response.status)
+    const rows = await response.json()
+    assert.ok(rows.every(row => row.topic === topic && row.difficulty === level))
+    assert.ok(new Set(rows.map(row => row.swedish.trim().toLowerCase())).size >= 10)
+    console.log(topic + '/' + level + ' returned ' + rows.length + ' rows')
+  }
+}
+JS
+```
