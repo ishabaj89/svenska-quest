@@ -7,10 +7,11 @@ import Results from './components/Results.jsx'
 import { loadVocabulary } from './utils/api.js'
 
 
+import Quiz from './components/Quiz.jsx'
+
 // App owns the logged-in user and is the only place that switches screens.
-// Screens: 'auth' -> 'home'. The quiz and results screens are added here
-// when Person 2 and Person 3 merge their parts.
-export default function App({ Quiz } = {}) {
+// Screens: 'auth' -> 'home' -> 'quiz'.
+export default function App() {
   // Lazy start value: read localStorage once, so a refresh keeps you logged in
   const [user, setUser] = useState(() => getCurrentUser())
   const [screen, setScreen] = useState(() => (getCurrentUser() ? 'home' : 'auth'))

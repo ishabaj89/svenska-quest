@@ -501,11 +501,9 @@ button:disabled {
 
 /* =================================
    HOME PAGE - PERSON 3
-================================= */
 
 /* =================================
    HOME PAGE - RESPONSIVE DESIGN
-================================= */
 
 .quest-home {
   width: 100%;
@@ -736,7 +734,6 @@ button:disabled {
 
 /* =================================
    TABLET - 600px to 959px
-================================= */
 
 @media (min-width: 600px) {
   .quest-home {
@@ -847,7 +844,6 @@ button:disabled {
 
 /* =================================
    LAPTOP AND DESKTOP - 960px+
-================================= */
 
 @media (min-width: 960px) {
   .quest-home {
@@ -941,12 +937,10 @@ button:disabled {
 
 /* =================================
    RESULTS PAGE - PERSON 3
-================================= */
 
 /* ========================================
    Results Page (Person 3)
    Based on the original Figma design
-======================================== */
 
 .quest-results {
   width: 100%;
@@ -1211,3 +1205,220 @@ button:disabled {
     min-height: 44px;
   }
 }
+/* ---------- Shared (Indusha start) ---------- */
+/* Quiz page */
+
+.quiz-container {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 25px;
+  background: #f5f8fc;
+  border-radius: 12px;
+  color: #263445;
+}
+
+/* Progress */
+
+.quiz-top {
+  margin-bottom: 25px;
+  font-size: 14px;
+}
+
+.progress {
+  height: 8px;
+  background: #dce5ed;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--blue);
+  border-radius: 10px;
+}
+
+/* Main layout */
+
+.quiz-layout {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 20px;
+}
+
+.quiz-main {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+}
+
+/* Timer */
+
+.timer {
+  margin-bottom: 20px;
+}
+
+.timer-bar {
+  height: 8px;
+  background: #e5e5e5;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.timer-green,
+.timer-red {
+  height: 100%;
+  transition: width 1s linear;
+}
+
+.timer-green {
+  background: var(--green);
+}
+
+.timer-red {
+  background: var(--red);
+}
+
+/* Question */
+
+.question-card {
+  text-align: center;
+  padding: 30px 15px;
+  border: 1px solid #e1e8ef;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.question-card h1 {
+  font-size: 38px;
+  color: var(--blue);
+  margin: 15px;
+}
+
+.speaker-button {
+  border: none;
+  background: #eaf3fa;
+  padding: 10px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+/* Answers */
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.answer-button {
+  padding: 15px;
+  background: white;
+  border: 1px solid #b8cbd9;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.answer-button:hover:not(:disabled) {
+  border: 2px solid var(--blue);
+}
+
+.answer-button:disabled {
+  cursor: default;
+}
+
+.answer-button.correct {
+  background: #d8f3e5;
+  border: 2px solid var(--green);
+}
+
+.answer-button.wrong {
+  background: #ffe1e1;
+  border: 2px solid var(--red);
+}
+
+/* Feedback */
+
+.feedback-correct {
+  background: #d8f3e5;
+  color: var(--green);
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 8px;
+}
+
+.feedback-wrong {
+  background: #ffe1e1;
+  color: var(--red);
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 8px;
+}
+
+/* Next button */
+
+.next-button {
+  background: var(--blue);
+  color: white;
+  border: none;
+  padding: 13px 25px;
+  border-radius: 8px;
+  margin-top: 20px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Score panel */
+
+.score-panel {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e1e8ef;
+}
+
+.score-panel h2 {
+  color: var(--blue);
+  font-size: 35px;
+  margin: 15px 0;
+}
+
+.streak-box,
+.scoring-box {
+  background: #f0f5fa;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.streak-box h4 {
+  color: var(--green);
+}
+
+.scoring-box p {
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* Mobile */
+
+@media (max-width: 650px) {
+  .quiz-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-container {
+    margin: 10px;
+    padding: 15px;
+  }
+
+  .answers {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Shared (Indusha End) ---------- */
