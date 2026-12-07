@@ -115,7 +115,7 @@ export default function Results({
           className="results-home"
           onClick={onHome}
         >
-          New topic
+          ← Back to home
         </button>
 
         <button

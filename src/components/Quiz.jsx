@@ -1,88 +1,125 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { wordsByLevel } from "../data/words.js";
 import QuestionCard from "./QuestionCard";
 import AnswerButton from "./AnswerButton";
 import Feedback from "./Feedback";
 import Timer from "./Timer";
 
-function Quiz() {
-  const questions = [
-    {
-      word: "ett päron",
-      answers: ["an apple", "a pear", "a plum", "a peach"],
-      correct: "a pear"
-    },
-    {
-      word: "en hund",
-      answers: ["a cat", "a bird", "a dog", "a fish"],
-      correct: "a dog"
-    },
-    {
-      word: "ett äpple",
-      answers: ["an apple", "a banana", "an orange", "a pear"],
-      correct: "an apple"
-    }
-  ];
+const SECONDS_PER_QUESTION = 15;
+const POINTS_PER_ANSWER = 10;
+const TIME_UP = "Time up";
+
+// Returns a new shuffled copy, the original list is not changed
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Turns the round's words ({ swedish, english }) into questions with 4 answers.
+// Wrong answers come from the same topic and level, so they look believable.
+function buildQuestions(words, topic, level) {
+  const pool = wordsByLevel[topic]?.[level] ?? [];
+  const allEnglish = [...new Set([...words, ...pool].map((word) => word.english))];
+
+  return words.map((word) => {
+    const wrongAnswers = shuffle(allEnglish.filter((english) => english !== word.english)).slice(0, 3);
+    return {
+      word: word.swedish,
+      correct: word.english,
+      answers: shuffle([word.english, ...wrongAnswers]),
+    };
+  });
+}
+
+// words = the 10 words App loaded for this round
+function Quiz({ topic, level, words = [], onComplete, onCancel }) {
+  // Built once when the quiz starts, so the answers don't reshuffle on every render
+  const [questions] = useState(() => buildQuestions(words, topic, level));
 
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [wrongWords, setWrongWords] = useState([]);
+  const [totalSeconds, setTotalSeconds] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
-  const [gameOver, setGameOver] = useState(false);
-  const [timerReset, setTimerReset] = useState(0);
+
+  // When the current question appeared, to measure the answer time
+  const questionStart = useRef(0);
+  useEffect(() => {
+    questionStart.current = Date.now();
+  }, [currentQuestion]);
 
   const question = questions[currentQuestion];
+  const isLast = currentQuestion === questions.length - 1;
+
+  const recordAnswer = useCallback(
+    (answer, seconds) => {
+      setSelectedAnswer(answer);
+      setShowFeedback(true);
+      setTotalSeconds((total) => total + seconds);
+
+      if (answer === question.correct) {
+        setScore((s) => s + POINTS_PER_ANSWER);
+        setCorrectCount((c) => c + 1);
+        setStreak(streak + 1);
+        setBestStreak((best) => Math.max(best, streak + 1));
+      } else {
+        setStreak(0);
+        setWrongWords((list) => [...list, { sv: question.word, en: question.correct }]);
+      }
+    },
+    [question, streak]
+  );
 
   const handleTimeUp = useCallback(() => {
-    if (selectedAnswer === "") {
-      setSelectedAnswer("Time up");
-      setStreak(0);
-      setShowFeedback(true);
-    }
-  }, [selectedAnswer]);
+    if (selectedAnswer === "") recordAnswer(TIME_UP, SECONDS_PER_QUESTION);
+  }, [selectedAnswer, recordAnswer]);
 
   function checkAnswer(answer) {
     if (selectedAnswer !== "") return;
-
-    setSelectedAnswer(answer);
-    setShowFeedback(true);
-
-    if (answer === question.correct) {
-      setScore(score + 10);
-      setStreak(streak + 1);
-    } else {
-      setStreak(0);
-    }
+    const seconds = Math.min(SECONDS_PER_QUESTION, (Date.now() - questionStart.current) / 1000);
+    recordAnswer(answer, seconds);
   }
 
   function nextQuestion() {
-    if (currentQuestion < questions.length - 1) {
+    if (!isLast) {
       setCurrentQuestion(currentQuestion + 1);
       setSelectedAnswer("");
       setShowFeedback(false);
-      setTimerReset(timerReset + 1);
-    } else {
-      setGameOver(true);
+      return;
     }
+
+    // Last question: hand the result to App, which saves it and shows the Results page
+    onComplete({
+      score,
+      correct: correctCount,
+      total: questions.length,
+      bestStreak,
+      averageTime: totalSeconds / questions.length,
+      wrongWords,
+    });
   }
 
-  function restartQuiz() {
-    setCurrentQuestion(0);
-    setScore(0);
-    setStreak(0);
-    setSelectedAnswer("");
-    setShowFeedback(false);
-    setGameOver(false);
-    setTimerReset(timerReset + 1);
+  // Leaving in the middle of a round loses the progress, so ask first
+  function goHome() {
+    const started = currentQuestion > 0 || selectedAnswer !== "";
+    if (started && !window.confirm("Leave the quiz? Your progress in this round will be lost.")) return;
+    onCancel();
   }
 
-  if (gameOver) {
+  if (questions.length === 0) {
     return (
       <div className="quiz-container">
-        <h2>Quiz completed! 🎉</h2>
-        <h3>Your score: {score}</h3>
-        <button className="next-button" onClick={restartQuiz}>
-          Play Again
+        <p>No words were found for this topic and level.</p>
+        <button type="button" className="next-button" onClick={onCancel}>
+          ← Back to home
         </button>
       </div>
     );
@@ -91,9 +128,14 @@ function Quiz() {
   return (
     <div className="quiz-container">
       <div className="quiz-top">
-        <span>
-          Question {currentQuestion + 1} / {questions.length}
-        </span>
+        <div className="quiz-top-row">
+          <button type="button" className="quiz-home-button" onClick={goHome}>
+            ← Home
+          </button>
+          <span>
+            Question {currentQuestion + 1} / {questions.length}
+          </span>
+        </div>
 
         <div className="progress">
           <div
@@ -107,9 +149,11 @@ function Quiz() {
 
       <div className="quiz-layout">
         <div className="quiz-main">
+          {/* key = new Timer for every question, so it starts from full time again */}
           <Timer
+            key={currentQuestion}
+            seconds={SECONDS_PER_QUESTION}
             onTimeUp={handleTimeUp}
-            reset={timerReset}
             paused={selectedAnswer !== ""}
           />
 
@@ -147,9 +191,7 @@ function Quiz() {
 
           {showFeedback && (
             <button className="next-button" onClick={nextQuestion}>
-              {currentQuestion === questions.length - 1
-                ? "Finish Quiz"
-                : "Next Question →"}
+              {isLast ? "See results →" : "Next Question →"}
             </button>
           )}
         </div>
@@ -165,7 +207,7 @@ function Quiz() {
 
           <div className="scoring-box">
             <h4>Scoring</h4>
-            <p>Correct answer: +10 pts</p>
+            <p>Correct answer: +{POINTS_PER_ANSWER} pts</p>
             <p>Wrong answer: 0 pts</p>
           </div>
         </aside>

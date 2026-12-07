@@ -1,11 +1,9 @@
 import { useState, useEffect } from "react";
 
-function Timer({ onTimeUp, reset, paused }) {
-  const [time, setTime] = useState(15);
-
-  useEffect(() => {
-    setTime(15);
-  }, [reset]);
+// Counts down from `seconds`. Quiz gives every question a new Timer (with a key),
+// so it always starts from full time without needing a reset.
+function Timer({ seconds = 15, onTimeUp, paused }) {
+  const [time, setTime] = useState(seconds);
 
   useEffect(() => {
     if (paused) return;
@@ -29,7 +27,7 @@ function Timer({ onTimeUp, reset, paused }) {
       <div className="timer-bar">
         <div
           className={time <= 5 ? "timer-red" : "timer-green"}
-          style={{ width: `${(time / 15) * 100}%` }}
+          style={{ width: `${(time / seconds) * 100}%` }}
         ></div>
       </div>
     </div>

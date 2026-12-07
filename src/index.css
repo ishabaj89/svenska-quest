@@ -518,6 +518,29 @@ button:disabled {
   font-size: 14px;
 }
 
+.quiz-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quiz-home-button {
+  min-height: 44px;
+  padding: 8px 16px;
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quiz-home-button:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
 .progress {
   height: 8px;
   background: #dce5ed;
