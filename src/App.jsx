@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import AuthScreen from './components/AuthScreen.jsx'
 import Header from './components/Header.jsx'
-import { LogOutIcon } from './components/Icons.jsx'
-import WordOfTheDay from './components/WordOfTheDay.jsx'
-import { getCurrentUser, setCurrentUser } from './utils/storage.js'
+import { getCurrentUser, setCurrentUser, getStats, getLeaderboard, saveGame } from './utils/storage.js'
+import Home from './components/Home.jsx'
+import Results from './components/Results.jsx'
+import { loadVocabulary } from './utils/api.js'
+
 
 import Quiz from './components/Quiz.jsx'
 
@@ -14,6 +16,10 @@ export default function App() {
   const [user, setUser] = useState(() => getCurrentUser())
   const [screen, setScreen] = useState(() => (getCurrentUser() ? 'home' : 'auth'))
 
+  const [round, setRound] = useState(null)
+  const [result, setResult] = useState(null)
+  const activeRound = useRef(null)
+
   function handleLogin(username) {
     setCurrentUser(username)
     setUser(username)
@@ -21,9 +27,57 @@ export default function App() {
   }
 
   function handleLogout() {
+    activeRound.current = null
     setCurrentUser(null)
     setUser(null)
     setScreen('auth')
+  }
+
+  // Person 3: Temporary function for testing the Results page.
+  // Replace with actual quiz navigation when Person 2 merges the quiz.
+  async function handleStart(topic, level) {
+    setResult(null)
+
+    if (!Quiz) {
+      setScreen('results')
+      return
+    }
+
+    const nextRound = { topic, level }
+    activeRound.current = nextRound
+    setScreen('loading')
+
+    const words = await loadVocabulary(topic, level)
+    if (activeRound.current !== nextRound) return
+
+    nextRound.words = words
+    setRound(nextRound)
+    setScreen('quiz')
+  }
+
+  function handleComplete({ score, correct, total, bestStreak, averageTime, wrongWords }) {
+    if (!round || activeRound.current !== round) return
+    activeRound.current = null
+
+    let isPersonalBest = false
+    let saveError = false
+
+    try {
+      const previousStats = getStats(user)
+      saveGame(user, score, correct, total, round.topic, round.level)
+      isPersonalBest = previousStats.games === 0 || score > previousStats.bestScore
+    } catch {
+      saveError = true
+    }
+
+    setResult({ score, correct, total, bestStreak, averageTime, wrongWords, isPersonalBest, saveError })
+    setScreen('results')
+  }
+
+  // Person 3: Return to the Home page from Results.
+  function handleHome() {
+    activeRound.current = null
+    setScreen('home')
   }
 
   if (!user || screen === 'auth') {
@@ -33,30 +87,66 @@ export default function App() {
   return (
     <div className={`app app--${screen}`}>
       <Header username={user} onLogout={handleLogout} />
+
       <main className="app-main">
-        {/* Placeholder home: replace this section with Person 3's <Home /> when it is merged */}
+
+        {/* Person 3: Home page and quiz selection */}
         {screen === 'home' && (
-          <section className="welcome">
-            <h1 className="welcome-title">Hej, {user}!</h1>
-            <p className="welcome-text">You are logged in. Topics and the quiz are coming soon.</p>
-            <WordOfTheDay variant="card" />
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setScreen('quiz')}
-            >
-              Start Quiz
-            </button>
-            {/* The Header is hidden on phones, so phones get their own Log out button here */}
-            <button type="button" className="btn btn--outline btn--full welcome-logout" onClick={handleLogout}>
-              <LogOutIcon size={18} />
-              Log out
+          <Home
+            username={user}
+            onLogout={handleLogout}
+            onStart={handleStart}
+            stats={getStats(user)}
+          />
+        )}
+        {screen === 'loading' && (
+          <section aria-busy="true">
+            <p role="status">Loading vocabulary…</p>
+            <button type="button" className="btn btn--outline" onClick={handleHome}>
+              Cancel
             </button>
           </section>
         )}
 
-        {screen === 'quiz' && <Quiz onBack={() => setScreen('home')} />}
+        {screen === 'quiz' && Quiz && (
+          <Quiz
+            topic={round.topic}
+            level={round.level}
+            words={round.words}
+            onComplete={handleComplete}
+            onCancel={handleHome}
+          />
+        )}
+
+        {/* Person 3: Temporary Results page with sample data.
+            Replace sample values with actual quiz results
+            after merging with Person 2. */}
+        {screen === 'results' && (
+          <>
+            {result?.saveError && <p role="status">Your score could not be saved.</p>}
+            <Results
+              username={user}
+              {...(result ?? {
+                score: 180,
+                correct: 8,
+                total: 10,
+                bestStreak: 5,
+                averageTime: 6.2,
+                isPersonalBest: true,
+                wrongWords: [
+                  { sv: 'ett päron', en: 'a pear' },
+                  { sv: 'en gurka', en: 'a cucumber' },
+                ],
+              })}
+              leaderboard={result?.saveError ? [] : getLeaderboard()}
+              onPlayAgain={Quiz ? () => handleStart(round.topic, round.level) : handleHome}
+              onHome={handleHome}
+            />
+          </>
+        )}
       </main>
     </div>
   )
 }
+
+  
